@@ -15,9 +15,14 @@ import profile_accesorios_dark from './assets/profile_accesorios2.webp';
 import profile_accesorios from './assets/profile_accesorios_dark2.webp';
 import profile_dark from './assets/profile_dark.webp';
 import ref from './assets/ref.webp';
+import shippingStory from './assets/ref1.webp';
 import ships from './assets/ships.webp';
+import referenceStory1 from './assets/ship1.webp';
+import referenceStory2 from './assets/ship2.webp';
+import referenceStory3 from './assets/ship3.webp';
 import Card from './components/Card';
 import Modal from './components/Modal';
+import ModalStories from './components/ModalStories';
 import ModalPolicies from './components/ModalPolicies';
 import PaginationButtons from './components/PaginationButtons';
 import usePagination from './components/usePagination';
@@ -29,6 +34,7 @@ function App() {
     () => window.matchMedia('(prefers-color-scheme: dark)').matches
   );
   const modalRef = useRef(null);
+  const referencesModalRef = useRef(null);
   const modalPoliciesRef = useRef(null);
   const modalRefSettings = useRef(null);
   const [tabs, setTabs] = useState(() => {
@@ -450,6 +456,22 @@ function App() {
       "Soy David Juárez, El Padrino Relojero. Ofrezco relojes y accesorios de alta calidad, con productos exclusivos y atención personalizada. Contáctame por WhatsApp para más información."
     );
   }
+
+  const openReferences = () => {
+    referencesModalRef.current?.open({
+      title: 'Referencias 🤝',
+      images: [referenceStory1, referenceStory2, referenceStory3],
+      btn: 'Cerrar',
+    });
+  };
+
+  const openShippingStory = () => {
+    referencesModalRef.current?.open({
+      title: 'Envíos 📦',
+      images: [shippingStory],
+      btn: 'Cerrar',
+    });
+  };
 
   const openSettings = () => {
     /* console.log("Open Settings Modal"); */
@@ -900,14 +922,14 @@ function App() {
           </div>
 
           <div className={styles.highlightsContainer}>
-            <div className={styles.highlight}>
+            <button type="button" className={styles.highlight} onClick={openShippingStory}>
               <img src={ships} alt="Highlight 1" className={styles.highlightImage} />
               <span className={styles.highlightLabel}>Envíos 📦</span>
-            </div>
-            <div className={styles.highlight}>
+            </button>
+            <button type="button" className={styles.highlight} onClick={openReferences}>
               <img src={ref} alt="Highlight 2" className={styles.highlightImage} />
               <span className={styles.highlightLabel}>Referencias 🤝</span>
-            </div>
+            </button>
           </div>
 
           <div className={styles.policiesContainer}>
@@ -1215,6 +1237,7 @@ function App() {
         }
 
         <Modal ref={modalRef} />
+        <ModalStories ref={referencesModalRef} />
         <ModalPolicies ref={modalPoliciesRef} />
       </div >
 

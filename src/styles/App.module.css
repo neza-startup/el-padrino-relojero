@@ -291,12 +291,18 @@ div.linkInBio {
       max-width: 24rem;
       flex-wrap: wrap;
 
-      div.highlight {
+      button.highlight {
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         gap: 0.25rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
 
         img.highlightImage {
           width: 3.5rem;

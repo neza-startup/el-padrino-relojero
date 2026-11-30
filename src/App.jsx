@@ -457,11 +457,17 @@ function App() {
     );
   }
 
+  const getInstagramUrl = () =>
+    tabs.find((tab) => tab.active)?.name === 'Accesorios'
+      ? 'https://www.instagram.com/elpadrino_accesorios/'
+      : 'https://www.instagram.com/elpadrino_relojero/';
+
   const openReferences = () => {
     referencesModalRef.current?.open({
       title: 'Referencias 🤝',
       images: [referenceStory1, referenceStory2, referenceStory3],
       btn: 'Cerrar',
+      instagramUrl: getInstagramUrl(),
     });
   };
 
@@ -470,6 +476,7 @@ function App() {
       title: 'Envíos 📦',
       images: [shippingStory],
       btn: 'Cerrar',
+      instagramUrl: getInstagramUrl(),
     });
   };
 

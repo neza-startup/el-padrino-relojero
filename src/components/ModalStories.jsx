@@ -1,4 +1,5 @@
 import { faAngleLeft, faAngleRight, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import styles from "../styles/ModalStories.module.css";
@@ -13,6 +14,7 @@ const ModalStories = forwardRef((_, ref) => {
     title: "",
     images: [],
     btn: "",
+    instagramUrl: "",
   });
 
   const closeModal = useCallback(() => {
@@ -21,11 +23,12 @@ const ModalStories = forwardRef((_, ref) => {
   }, []);
 
   useImperativeHandle(ref, () => ({
-    open({ title, images = [], btn = "" }) {
+    open({ title, images = [], btn = "", instagramUrl = "https://www.instagram.com/elpadrino_relojero/" }) {
       setContent({
         title,
         images: Array.isArray(images) ? images : [images],
         btn,
+        instagramUrl,
       });
       setActiveIndex(0);
       setIsOpen(true);
@@ -104,7 +107,18 @@ const ModalStories = forwardRef((_, ref) => {
       </div>
 
       <header className={styles.storyHeader}>
-        <h2>{content.title}</h2>
+        <div className={styles.storyHeaderInfo}>
+          <h2>{content.title}</h2>
+          <a
+            href={content.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.instagramLink}
+          >
+            <FontAwesomeIcon icon={faInstagram} />
+            <span>Ver más</span>
+          </a>
+        </div>
         <button
           type="button"
           className={styles.closeButton}

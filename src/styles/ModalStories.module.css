@@ -80,10 +80,37 @@ header.storyHeader {
   pointer-events: none;
 }
 
-header.storyHeader h2 {
+div.storyHeaderInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: auto;
+}
+
+div.storyHeaderInfo h2 {
   margin: 0;
   font-size: 1.1rem;
   text-shadow: 0 1px 5px #000;
+}
+
+a.instagramLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 35%);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: auto;
+}
+
+a.instagramLink:hover {
+  background: rgb(0 0 0 / 60%);
 }
 
 button.closeButton {
@@ -155,4 +182,15 @@ span.navigationIcon {
   border-radius: 50%;
   background: rgb(0 0 0 / 45%);
   font-size: 1.25rem;
+}
+
+@media only screen and (max-width: 768px) {
+  a.instagramLink {
+    position: fixed;
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    left: 50%;
+    z-index: 4;
+    transform: translateX(-50%);
+  }
 }

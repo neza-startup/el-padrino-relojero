@@ -2,12 +2,14 @@ import { faAngleLeft, faAngleRight, faXmark } from "@fortawesome/free-solid-svg-
 import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import useDialogScrollLock from "../hooks/useDialogScrollLock";
 import styles from "../styles/ModalStories.module.css";
 
 const STORY_DURATION_MS = 5000;
 
 const ModalStories = forwardRef((_, ref) => {
   const modalRef = useRef(null);
+  const { lockScroll, unlockScroll } = useDialogScrollLock();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const [content, setContent] = useState({
@@ -20,7 +22,8 @@ const ModalStories = forwardRef((_, ref) => {
   const closeModal = useCallback(() => {
     setIsOpen(false);
     modalRef.current?.close();
-  }, []);
+    unlockScroll();
+  }, [unlockScroll]);
 
   useImperativeHandle(ref, () => ({
     open({ title, images = [], btn = "", instagramUrl = "https://www.instagram.com/elpadrino_relojero/" }) {
@@ -32,6 +35,7 @@ const ModalStories = forwardRef((_, ref) => {
       });
       setActiveIndex(0);
       setIsOpen(true);
+      lockScroll();
       if (!modalRef.current?.open) {
         modalRef.current?.showModal();
       }
@@ -39,7 +43,7 @@ const ModalStories = forwardRef((_, ref) => {
     close() {
       closeModal();
     },
-  }));
+  }), [closeModal, lockScroll]);
 
   useEffect(() => {
     if (!isOpen || content.images.length === 0) return;
@@ -83,7 +87,10 @@ const ModalStories = forwardRef((_, ref) => {
       ref={modalRef}
       className={styles.modal}
       onClick={handleBackdropOutsideClick}
-      onClose={() => setIsOpen(false)}
+      onClose={() => {
+        setIsOpen(false);
+        unlockScroll();
+      }}
       aria-label={content.title}
     >
       <div className={styles.storyProgress} aria-label="Progreso de historias">

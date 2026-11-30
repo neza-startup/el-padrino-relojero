@@ -1,8 +1,10 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import useDialogScrollLock from "../hooks/useDialogScrollLock";
 import styles from "../styles/ModalPolicies.module.css";
 
 const Modal = forwardRef((_, ref) => {
   const modalRef = useRef(null);
+  const { lockScroll, unlockScroll } = useDialogScrollLock();
   const [content, setContent] = useState({
     title: "",
     message: "",
@@ -12,10 +14,14 @@ const Modal = forwardRef((_, ref) => {
   useImperativeHandle(ref, () => ({
     open(title, message) {
       setContent({ title, message });
-      modalRef.current?.showModal();
+      lockScroll();
+      if (!modalRef.current?.open) {
+        modalRef.current?.showModal();
+      }
     },
     close() {
       modalRef.current?.close();
+      unlockScroll();
     }
   }));
 
@@ -45,7 +51,7 @@ const Modal = forwardRef((_, ref) => {
   }
 
   return (
-    <dialog ref={modalRef} className={styles.modal} onClick={handleBackdropOutsideClick}>
+    <dialog ref={modalRef} className={styles.modal} onClick={handleBackdropOutsideClick} onClose={unlockScroll}>
       <h2>Políticas de Envíos y Devoluciones</h2>
       <p>
 

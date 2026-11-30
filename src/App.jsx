@@ -14,6 +14,8 @@ import profile from './assets/profile.webp';
 import profile_accesorios_dark from './assets/profile_accesorios2.webp';
 import profile_accesorios from './assets/profile_accesorios_dark2.webp';
 import profile_dark from './assets/profile_dark.webp';
+import ref from './assets/ref.webp';
+import ships from './assets/ships.webp';
 import Card from './components/Card';
 import Modal from './components/Modal';
 import ModalPolicies from './components/ModalPolicies';
@@ -466,6 +468,7 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentAccessoryFilter, setCurrentAccessoryFilter] = useState("all");
   const [currentAccessoryOrder, setCurrentAccessoryOrder] = useState("none");
+  const [currentAccessoryGenderOrder, setCurrentAccessoryGenderOrder] = useState("none");
   const [accessorySearchTerm, setAccessorySearchTerm] = useState("");
 
   const normalizeText = (value) =>
@@ -518,7 +521,7 @@ function App() {
     return result;
   };
 
-  const getFilteredAndSortedAccessories = (filter, order, term) => {
+  const getFilteredAndSortedAccessories = (filter, order, genderOrder, term) => {
     let result = [...accessoryCatalog];
 
     if (filter === "bestSeller") {
@@ -529,8 +532,16 @@ function App() {
       result = result.filter((accessory) => !accessory.inStock);
     } else if (filter === "isForWoman") {
       result = result.filter((accessory) => accessory.isForWoman === true);
+    } else if (filter === "isForMan") {
+      result = result.filter((accessory) => accessory.isForWoman === false);
     } else if (filter !== "all") {
       result = result.filter((accessory) => accessory.brand === filter);
+    }
+
+    if (genderOrder === "isForMan") {
+      result = result.filter((accessory) => accessory.isForWoman === false);
+    } else if (genderOrder === "isForWoman") {
+      result = result.filter((accessory) => accessory.isForWoman === true);
     }
 
     const searchWords = normalizeText(term)
@@ -568,6 +579,7 @@ function App() {
   const accessories = getFilteredAndSortedAccessories(
     currentAccessoryFilter,
     currentAccessoryOrder,
+    currentAccessoryGenderOrder,
     accessorySearchTerm
   );
 
@@ -705,6 +717,11 @@ function App() {
 
   const orderAccessoriesByPrice = (order) => {
     setCurrentAccessoryOrder(order);
+    resetAccessories();
+  };
+
+  const orderAccessoriesByGender = (order) => {
+    setCurrentAccessoryGenderOrder(order);
     resetAccessories();
   };
 
@@ -882,6 +899,17 @@ function App() {
             }
           </div>
 
+          <div className={styles.highlightsContainer}>
+            <div className={styles.highlight}>
+              <img src={ships} alt="Highlight 1" className={styles.highlightImage} />
+              <span className={styles.highlightLabel}>Envíos 📦</span>
+            </div>
+            <div className={styles.highlight}>
+              <img src={ref} alt="Highlight 2" className={styles.highlightImage} />
+              <span className={styles.highlightLabel}>Referencias 🤝</span>
+            </div>
+          </div>
+
           <div className={styles.policiesContainer}>
             {/* <span className={styles.paymentMethods}>
               Métodos de Pago:
@@ -1005,13 +1033,14 @@ function App() {
                       ))
                     }
                   </optgroup>
-                  <optgroup label="Disponibilidad">
+                  {/* <optgroup label="Disponibilidad">
                     <option value="inStock">Disponibles</option>
                     <option value="outOfStock">Agotados</option>
-                  </optgroup>
-                  <optgroup label="Género">
+                  </optgroup> */}
+                  {/* <optgroup label="Género">
+                    <option value="isForMan">Para Hombre</option>
                     <option value="isForWoman">Para Mujer</option>
-                  </optgroup>
+                  </optgroup> */}
                 </select>
               </div>
             )
@@ -1039,6 +1068,21 @@ function App() {
                   <option value="none">Ninguno</option>
                   <option value="asc">Menor a Mayor</option>
                   <option value="desc">Mayor a Menor</option>
+                </select>
+              </div>
+            )
+          }
+
+          {/* select order by gender */}
+
+          {
+            tabs.find(tab => tab.active).name === 'Accesorios' && (
+              <div className={styles.orderContainer}>
+                <label htmlFor="orderAccessoryGenderSelect" className={styles.orderLabel}>Ordenar por género:</label>
+                <select id='orderAccessoryGenderSelect' name='orderAccessoryGenderSelect' className={styles.orderSelect} value={currentAccessoryGenderOrder} onChange={(e) => orderAccessoriesByGender(e.target.value)}>
+                  <option value="none">Ambos</option>
+                  <option value="isForMan">Para Hombre</option>
+                  <option value="isForWoman">Para Mujer</option>
                 </select>
               </div>
             )
@@ -1094,7 +1138,7 @@ function App() {
         {(
           activeTab.name === 'Relojes'
             ? currentFilter !== "all" || currentOrder !== "none" || searchTerm.trim() !== ""
-            : currentAccessoryFilter !== "all" || currentAccessoryOrder !== "none" || accessorySearchTerm.trim() !== ""
+            : currentAccessoryFilter !== "all" || currentAccessoryOrder !== "none" || currentAccessoryGenderOrder !== "none" || accessorySearchTerm.trim() !== ""
         ) && (
             <div className={styles.resultsContainer}>
               <span>
@@ -1163,7 +1207,7 @@ function App() {
 
               <div className={styles.cardsContainer}>
                 {pageValuesAccessories.map((accesorio) => (
-                  <Card key={accesorio.id} id={accesorio.id} name={accesorio.name} description={accesorio.description} price={accesorio.price} brand={accesorio.brand} inStock={accesorio.inStock} imageEndpoint="/api/getAccessory" itemType="accessory" />
+                  <Card key={accesorio.id} id={accesorio.id} name={accesorio.name} description={accesorio.description} price={accesorio.price} brand={accesorio.brand} inStock={accesorio.inStock} imageEndpoint="/api/getAccessory" itemType="accessory" isForWoman={accesorio.isForWoman} />
                 ))}
               </div>
             </div>

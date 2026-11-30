@@ -60,7 +60,7 @@ const Modal = forwardRef((_, ref) => {
           <img key={index} src={img} alt={`Imagen ${index + 1}`} />
         ))}
       </figure>
-      <p>{content.message}</p>
+      {/* <p>{content.message}</p> */}
       {/* TODO: HEADER, BODY AND FOOTER */}
 
       <button className={styles.closeModalBtn} onClick={() => modalRef.current?.close()}>

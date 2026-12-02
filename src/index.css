@@ -1,5 +1,9 @@
 @import url('styles/manual-reset.css');
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 :root {
   /* --text: #6b6375;
   --text-h: #08060d; */

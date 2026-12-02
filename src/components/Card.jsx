@@ -8,7 +8,7 @@ import styles from "../styles/Card.module.css";
 /* Cache for storing loaded images */
 const imagesCache = new Map();
 
-const Card = ({ id, name, description, price, brand, inStock, imageEndpoint, itemType = 'watch' }) => {
+const Card = ({ id, name, description, price, brand, inStock, imageEndpoint, itemType = 'watch', isForWoman }) => {
   const imageCacheKey = `${imageEndpoint}/${id}`;
   const [images, setImages] = useState(() => imagesCache.get(imageCacheKey) ?? []);
 
@@ -144,7 +144,7 @@ const Card = ({ id, name, description, price, brand, inStock, imageEndpoint, ite
   };
 
   /* is available */
-  const isAvailable = inStock ? "Disponible" : "Agotado";
+  // const isAvailable = inStock ? "Disponible" : "Agotado";
 
   return (
     <div className={`${styles.card} ${isHighlighted ? styles.highlighted : ''
@@ -153,6 +153,7 @@ const Card = ({ id, name, description, price, brand, inStock, imageEndpoint, ite
       {/* <p>{description}</p> */}
       <h5>{brand}</h5>
       <h4>{name}</h4>
+      {itemType === 'accessory' && <span className={styles.genderBadge}>{isForWoman ? "M" : "H"}</span>}
       <figure className={styles.figure}>
         <div className={styles.imageContainer} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
           <button className={styles.left} onClick={handleLeft} aria-label="Imagen anterior">
@@ -195,13 +196,13 @@ const Card = ({ id, name, description, price, brand, inStock, imageEndpoint, ite
       </figure>
       {/* description */}
 
-      <span className={`${styles.availability} ${inStock ? styles.available : styles.unavailable}`}>
+      {/* <span className={`${styles.availability} ${inStock ? styles.available : styles.unavailable}`}>
         {isAvailable}
-      </span>
+      </span> */}
 
-      <p className={styles.description}>
+      {/* <p className={styles.description}>
         {description}
-      </p>
+      </p> */}
 
       <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
         <FontAwesomeIcon icon={faWhatsapp} className={styles.icon} />

@@ -14,8 +14,15 @@ import profile from './assets/profile.webp';
 import profile_accesorios_dark from './assets/profile_accesorios2.webp';
 import profile_accesorios from './assets/profile_accesorios_dark2.webp';
 import profile_dark from './assets/profile_dark.webp';
+import ref from './assets/ref.webp';
+import shippingStory from './assets/ref1.webp';
+import ships from './assets/ships.webp';
+import referenceStory1 from './assets/ship1.webp';
+import referenceStory2 from './assets/ship2.webp';
+import referenceStory3 from './assets/ship3.webp';
 import Card from './components/Card';
 import Modal from './components/Modal';
+import ModalStories from './components/ModalStories';
 import ModalPolicies from './components/ModalPolicies';
 import PaginationButtons from './components/PaginationButtons';
 import usePagination from './components/usePagination';
@@ -27,6 +34,7 @@ function App() {
     () => window.matchMedia('(prefers-color-scheme: dark)').matches
   );
   const modalRef = useRef(null);
+  const referencesModalRef = useRef(null);
   const modalPoliciesRef = useRef(null);
   const modalRefSettings = useRef(null);
   const [tabs, setTabs] = useState(() => {
@@ -449,6 +457,29 @@ function App() {
     );
   }
 
+  const getInstagramUrl = () =>
+    tabs.find((tab) => tab.active)?.name === 'Accesorios'
+      ? 'https://www.instagram.com/elpadrino_accesorios/'
+      : 'https://www.instagram.com/elpadrino_relojero/';
+
+  const openReferences = () => {
+    referencesModalRef.current?.open({
+      title: 'Referencias 🤝',
+      images: [referenceStory1, referenceStory2, referenceStory3],
+      btn: 'Cerrar',
+      instagramUrl: getInstagramUrl(),
+    });
+  };
+
+  const openShippingStory = () => {
+    referencesModalRef.current?.open({
+      title: 'Envíos 📦',
+      images: [shippingStory],
+      btn: 'Cerrar',
+      instagramUrl: getInstagramUrl(),
+    });
+  };
+
   const openSettings = () => {
     /* console.log("Open Settings Modal"); */
 
@@ -466,6 +497,7 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentAccessoryFilter, setCurrentAccessoryFilter] = useState("all");
   const [currentAccessoryOrder, setCurrentAccessoryOrder] = useState("none");
+  const [currentAccessoryGenderOrder, setCurrentAccessoryGenderOrder] = useState("none");
   const [accessorySearchTerm, setAccessorySearchTerm] = useState("");
 
   const normalizeText = (value) =>
@@ -518,7 +550,7 @@ function App() {
     return result;
   };
 
-  const getFilteredAndSortedAccessories = (filter, order, term) => {
+  const getFilteredAndSortedAccessories = (filter, order, genderOrder, term) => {
     let result = [...accessoryCatalog];
 
     if (filter === "bestSeller") {
@@ -529,8 +561,16 @@ function App() {
       result = result.filter((accessory) => !accessory.inStock);
     } else if (filter === "isForWoman") {
       result = result.filter((accessory) => accessory.isForWoman === true);
+    } else if (filter === "isForMan") {
+      result = result.filter((accessory) => accessory.isForWoman === false);
     } else if (filter !== "all") {
       result = result.filter((accessory) => accessory.brand === filter);
+    }
+
+    if (genderOrder === "isForMan") {
+      result = result.filter((accessory) => accessory.isForWoman === false);
+    } else if (genderOrder === "isForWoman") {
+      result = result.filter((accessory) => accessory.isForWoman === true);
     }
 
     const searchWords = normalizeText(term)
@@ -568,6 +608,7 @@ function App() {
   const accessories = getFilteredAndSortedAccessories(
     currentAccessoryFilter,
     currentAccessoryOrder,
+    currentAccessoryGenderOrder,
     accessorySearchTerm
   );
 
@@ -708,6 +749,11 @@ function App() {
     resetAccessories();
   };
 
+  const orderAccessoriesByGender = (order) => {
+    setCurrentAccessoryGenderOrder(order);
+    resetAccessories();
+  };
+
   const searchAccessories = (term) => {
     setAccessorySearchTerm(term);
     resetAccessories();
@@ -754,7 +800,7 @@ function App() {
           {/* </div> */}
         </figure>
         <header className={styles.header}>
-          <h1 className={styles.heading}>El Padrino {activeTab.name}</h1>
+          <h1 className={styles.heading}>El Padrino {activeTab.name === 'Relojes' ? 'Relojero' : 'Accesorios'}</h1>
           <span className={styles.username}>
             {
               tabs.find(tab => tab.active).name === 'Relojes' && ('@elpadrino_relojero')
@@ -804,7 +850,7 @@ function App() {
                   </div>
 
                   <div className={styles.stat}>
-                    <span>50+</span>
+                    <span>250+</span>
                     <span>Modelos</span>
                   </div>
                 </>
@@ -824,7 +870,7 @@ function App() {
                   </div>
 
                   <div className={styles.stat}>
-                    <span>20+</span>
+                    <span>50+</span>
                     <span>Artículos</span>
                   </div>
                 </>
@@ -843,7 +889,7 @@ function App() {
                     Cada hombre tiene su propio destino🌹
                   </span>
                   <span className={styles.owner}>
-                    By: David Juárez el Padrino ⌚️
+                    By: El Padrino ⌚️
                   </span>
                   <span>
                     Entregas personales 🤝
@@ -868,7 +914,7 @@ function App() {
                     Madrinas y Padrinos ❤️
                   </span>
                   <span className={styles.owner}>
-                    By: David Juárez el Padrino 🌹
+                    By: El Padrino 🌹
                   </span>
                   {/* <span>
                     Envíos Gratis ✈️
@@ -880,6 +926,17 @@ function App() {
                 </>
               )
             }
+          </div>
+
+          <div className={styles.highlightsContainer}>
+            <button type="button" className={styles.highlight} onClick={openShippingStory}>
+              <img src={ships} alt="Highlight 1" className={styles.highlightImage} />
+              <span className={styles.highlightLabel}>Envíos 📦</span>
+            </button>
+            <button type="button" className={styles.highlight} onClick={openReferences}>
+              <img src={ref} alt="Highlight 2" className={styles.highlightImage} />
+              <span className={styles.highlightLabel}>Referencias 🤝</span>
+            </button>
           </div>
 
           <div className={styles.policiesContainer}>
@@ -900,11 +957,11 @@ function App() {
               <FontAwesomeIcon icon={faTiktok} className={styles.icon} />
               <span>Tiktok</span>
             </a>
-            <a href="https://wa.me/527771204363" target="_blank" rel="noopener noreferrer" className={styles.headerLink}>
+            <a href="https://wa.me/528120771233" target="_blank" rel="noopener noreferrer" className={styles.headerLink}>
               <FontAwesomeIcon icon={faWhatsapp} className={styles.icon} />
               WhatsApp
             </a>
-            <a href="tel:+527771204363" target="_blank" rel="noopener noreferrer" className={styles.headerLink}>
+            <a href="tel:+528120771233" target="_blank" rel="noopener noreferrer" className={styles.headerLink}>
               <FontAwesomeIcon icon={faPhone} className={styles.icon} />
               Tel&eacute;fono
             </a>
@@ -977,10 +1034,10 @@ function App() {
                       ))
                     }
                   </optgroup>
-                  <optgroup label="Disponibilidad">
+                  {/* <optgroup label="Disponibilidad">
                     <option value="inStock">Disponibles</option>
                     <option value="outOfStock">Agotados</option>
-                  </optgroup>
+                  </optgroup> */}
 
                   <optgroup label="Género">
                     <option value="isForWoman">Para Mujer</option>
@@ -1005,13 +1062,14 @@ function App() {
                       ))
                     }
                   </optgroup>
-                  <optgroup label="Disponibilidad">
+                  {/* <optgroup label="Disponibilidad">
                     <option value="inStock">Disponibles</option>
                     <option value="outOfStock">Agotados</option>
-                  </optgroup>
-                  <optgroup label="Género">
+                  </optgroup> */}
+                  {/* <optgroup label="Género">
+                    <option value="isForMan">Para Hombre</option>
                     <option value="isForWoman">Para Mujer</option>
-                  </optgroup>
+                  </optgroup> */}
                 </select>
               </div>
             )
@@ -1039,6 +1097,21 @@ function App() {
                   <option value="none">Ninguno</option>
                   <option value="asc">Menor a Mayor</option>
                   <option value="desc">Mayor a Menor</option>
+                </select>
+              </div>
+            )
+          }
+
+          {/* select order by gender */}
+
+          {
+            tabs.find(tab => tab.active).name === 'Accesorios' && (
+              <div className={styles.orderContainer}>
+                <label htmlFor="orderAccessoryGenderSelect" className={styles.orderLabel}>Ordenar por género:</label>
+                <select id='orderAccessoryGenderSelect' name='orderAccessoryGenderSelect' className={styles.orderSelect} value={currentAccessoryGenderOrder} onChange={(e) => orderAccessoriesByGender(e.target.value)}>
+                  <option value="none">Ambos</option>
+                  <option value="isForMan">Para Hombre</option>
+                  <option value="isForWoman">Para Mujer</option>
                 </select>
               </div>
             )
@@ -1094,7 +1167,7 @@ function App() {
         {(
           activeTab.name === 'Relojes'
             ? currentFilter !== "all" || currentOrder !== "none" || searchTerm.trim() !== ""
-            : currentAccessoryFilter !== "all" || currentAccessoryOrder !== "none" || accessorySearchTerm.trim() !== ""
+            : currentAccessoryFilter !== "all" || currentAccessoryOrder !== "none" || currentAccessoryGenderOrder !== "none" || accessorySearchTerm.trim() !== ""
         ) && (
             <div className={styles.resultsContainer}>
               <span>
@@ -1163,7 +1236,7 @@ function App() {
 
               <div className={styles.cardsContainer}>
                 {pageValuesAccessories.map((accesorio) => (
-                  <Card key={accesorio.id} id={accesorio.id} name={accesorio.name} description={accesorio.description} price={accesorio.price} brand={accesorio.brand} inStock={accesorio.inStock} imageEndpoint="/api/getAccessory" itemType="accessory" />
+                  <Card key={accesorio.id} id={accesorio.id} name={accesorio.name} description={accesorio.description} price={accesorio.price} brand={accesorio.brand} inStock={accesorio.inStock} imageEndpoint="/api/getAccessory" itemType="accessory" isForWoman={accesorio.isForWoman} />
                 ))}
               </div>
             </div>
@@ -1171,6 +1244,7 @@ function App() {
         }
 
         <Modal ref={modalRef} />
+        <ModalStories ref={referencesModalRef} />
         <ModalPolicies ref={modalPoliciesRef} />
       </div >
 

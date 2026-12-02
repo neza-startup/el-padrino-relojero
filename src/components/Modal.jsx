@@ -12,7 +12,9 @@ const Modal = forwardRef((_, ref) => {
   useImperativeHandle(ref, () => ({
     open(title, message) {
       setContent({ title, message });
-      modalRef.current?.showModal();
+      if (!modalRef.current?.open) {
+        modalRef.current?.showModal();
+      }
     },
     close() {
       modalRef.current?.close();

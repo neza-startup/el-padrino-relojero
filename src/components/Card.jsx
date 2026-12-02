@@ -8,9 +8,23 @@ import styles from "../styles/Card.module.css";
 /* Cache for storing loaded images */
 const imagesCache = new Map();
 
-const Card = ({ id, name, description, price, brand, inStock, imageEndpoint, itemType = 'watch', isForWoman }) => {
+const formatPrice = (price) => {
+  const numericPrice = Number(String(price ?? "").replace(/[$,\s]/g, ""));
+
+  if (!Number.isFinite(numericPrice)) {
+    return String(price ?? "");
+  }
+
+  return new Intl.NumberFormat("es-MX", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(numericPrice);
+};
+
+const Card = ({ id, name, description, price, brand, imageEndpoint, itemType = 'watch', isForWoman }) => {
   const imageCacheKey = `${imageEndpoint}/${id}`;
   const [images, setImages] = useState(() => imagesCache.get(imageCacheKey) ?? []);
+  const formattedPrice = formatPrice(price);
 
   useEffect(() => {
     const cachedImages = imagesCache.get(imageCacheKey);
@@ -56,7 +70,7 @@ const Card = ({ id, name, description, price, brand, inStock, imageEndpoint, ite
 
     const shareData = {
       title: 'El Padrino Relojero',
-      text: `¡Mira este ${itemLabel}! ${name} por ${price}`,
+      text: `¡Mira este ${itemLabel}! ${name} por $${formattedPrice}`,
       url/* : window.location.href, */
     };
 
@@ -192,7 +206,7 @@ const Card = ({ id, name, description, price, brand, inStock, imageEndpoint, ite
             }
           </div>
         </div>
-        <figcaption className={styles.price}>${price} MXN</figcaption>
+        <figcaption className={styles.price}>${formattedPrice} MXN</figcaption>
       </figure>
       {/* description */}
 

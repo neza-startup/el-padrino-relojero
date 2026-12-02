@@ -15,15 +15,15 @@ import profile_accesorios_dark from './assets/profile_accesorios2.webp';
 import profile_accesorios from './assets/profile_accesorios_dark2.webp';
 import profile_dark from './assets/profile_dark.webp';
 import ref from './assets/ref.webp';
-import shippingStory from './assets/ref1.webp';
+import referenceStory1 from './assets/ref1.webp';
+import shippingStory1 from './assets/ship1.webp';
+import shippingStory2 from './assets/ship2.webp';
+import shippingStory3 from './assets/ship3.webp';
 import ships from './assets/ships.webp';
-import referenceStory1 from './assets/ship1.webp';
-import referenceStory2 from './assets/ship2.webp';
-import referenceStory3 from './assets/ship3.webp';
 import Card from './components/Card';
 import Modal from './components/Modal';
-import ModalStories from './components/ModalStories';
 import ModalPolicies from './components/ModalPolicies';
+import ModalStories from './components/ModalStories';
 import PaginationButtons from './components/PaginationButtons';
 import usePagination from './components/usePagination';
 
@@ -465,7 +465,7 @@ function App() {
   const openReferences = () => {
     referencesModalRef.current?.open({
       title: 'Referencias 🤝',
-      images: [referenceStory1, referenceStory2, referenceStory3],
+      images: [referenceStory1],
       btn: 'Cerrar',
       instagramUrl: getInstagramUrl(),
     });
@@ -474,7 +474,7 @@ function App() {
   const openShippingStory = () => {
     referencesModalRef.current?.open({
       title: 'Envíos 📦',
-      images: [shippingStory],
+      images: [shippingStory1, shippingStory2, shippingStory3],
       btn: 'Cerrar',
       instagramUrl: getInstagramUrl(),
     });

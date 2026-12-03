@@ -167,7 +167,9 @@ const Card = ({ id, name, description, price, brand, imageEndpoint, itemType = '
       {/* <p>{description}</p> */}
       <h5>{brand}</h5>
       <h4>{name}</h4>
-      {itemType === 'accessory' && <span className={styles.genderBadge}>{isForWoman ? "M" : "H"}</span>}
+      {(itemType === 'accessory' || (itemType === 'watch' && isForWoman)) && (
+        <span className={styles.genderBadge}>{isForWoman ? "M" : "H"}</span>
+      )}
       <figure className={styles.figure}>
         <div className={styles.imageContainer} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
           <button className={styles.left} onClick={handleLeft} aria-label="Imagen anterior">

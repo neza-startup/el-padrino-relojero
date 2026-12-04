@@ -15,15 +15,15 @@ import profile_accesorios_dark from './assets/profile_accesorios2.webp';
 import profile_accesorios from './assets/profile_accesorios_dark2.webp';
 import profile_dark from './assets/profile_dark.webp';
 import ref from './assets/ref.webp';
-import shippingStory from './assets/ref1.webp';
+import referenceStory1 from './assets/ref1.webp';
+import shippingStory1 from './assets/ship1.webp';
+import shippingStory2 from './assets/ship2.webp';
+import shippingStory3 from './assets/ship3.webp';
 import ships from './assets/ships.webp';
-import referenceStory1 from './assets/ship1.webp';
-import referenceStory2 from './assets/ship2.webp';
-import referenceStory3 from './assets/ship3.webp';
 import Card from './components/Card';
 import Modal from './components/Modal';
-import ModalStories from './components/ModalStories';
 import ModalPolicies from './components/ModalPolicies';
+import ModalStories from './components/ModalStories';
 import PaginationButtons from './components/PaginationButtons';
 import usePagination from './components/usePagination';
 
@@ -465,7 +465,7 @@ function App() {
   const openReferences = () => {
     referencesModalRef.current?.open({
       title: 'Referencias 🤝',
-      images: [referenceStory1, referenceStory2, referenceStory3],
+      images: [referenceStory1],
       btn: 'Cerrar',
       instagramUrl: getInstagramUrl(),
     });
@@ -474,7 +474,7 @@ function App() {
   const openShippingStory = () => {
     referencesModalRef.current?.open({
       title: 'Envíos 📦',
-      images: [shippingStory],
+      images: [shippingStory1, shippingStory2, shippingStory3],
       btn: 'Cerrar',
       instagramUrl: getInstagramUrl(),
     });
@@ -494,6 +494,7 @@ function App() {
 
   const [currentFilter, setCurrentFilter] = useState("all");
   const [currentOrder, setCurrentOrder] = useState("none");
+  const [currentWatchGenderFilter, setCurrentWatchGenderFilter] = useState("none");
   const [searchTerm, setSearchTerm] = useState("");
   const [currentAccessoryFilter, setCurrentAccessoryFilter] = useState("all");
   const [currentAccessoryOrder, setCurrentAccessoryOrder] = useState("none");
@@ -509,7 +510,7 @@ function App() {
   const getNumericPrice = (price) =>
     Number(String(price ?? "").replace(/[^0-9.-]/g, ""));
 
-  const getFilteredAndSortedWatches = (filter, order, term) => {
+  const getFilteredAndSortedWatches = (filter, order, genderFilter, term) => {
     let result = [...watchCatalog];
 
     if (filter === "bestSeller") {
@@ -518,10 +519,14 @@ function App() {
       result = result.filter((watch) => watch.inStock);
     } else if (filter === "outOfStock") {
       result = result.filter((watch) => !watch.inStock);
-    } else if (filter === "isForWoman") {
-      result = result.filter((watch) => watch.isForWoman === true);
     } else if (filter !== "all") {
       result = result.filter((watch) => watch.brand === filter);
+    }
+
+    if (genderFilter === "isForWoman") {
+      result = result.filter((watch) => watch.isForWoman === true);
+    } else if (genderFilter === "isForMan") {
+      result = result.filter((watch) => watch.isForWoman === false);
     }
 
     const searchWords = normalizeText(term)
@@ -602,6 +607,7 @@ function App() {
   const watches = getFilteredAndSortedWatches(
     currentFilter,
     currentOrder,
+    currentWatchGenderFilter,
     searchTerm
   );
 
@@ -726,6 +732,11 @@ function App() {
 
   const orderWatchesByPrice = (order) => {
     setCurrentOrder(order);
+    reset();
+  };
+
+  const filterWatchesByGender = (gender) => {
+    setCurrentWatchGenderFilter(gender);
     reset();
   };
 
@@ -1039,11 +1050,6 @@ function App() {
                     <option value="outOfStock">Agotados</option>
                   </optgroup> */}
 
-                  <optgroup label="Género">
-                    <option value="isForWoman">Para Mujer</option>
-                    {/* <option value="isForMan">Para Hombre</option>
-                <option value="isForUnisex">Unisex</option> */}
-                  </optgroup>
                 </select>
               </div>
             )
@@ -1085,6 +1091,18 @@ function App() {
                   <option value="none">Ninguno</option>
                   <option value="asc">Menor a Mayor</option>
                   <option value="desc">Mayor a Menor</option>
+                </select>
+              </div>
+            )
+          }
+          {
+            tabs.find(tab => tab.active).name === 'Relojes' && (
+              <div className={styles.orderContainer}>
+                <label htmlFor="watchGenderSelect" className={styles.orderLabel}>Filtrar por género:</label>
+                <select id='watchGenderSelect' name='watchGenderSelect' className={styles.orderSelect} value={currentWatchGenderFilter} onChange={(e) => filterWatchesByGender(e.target.value)}>
+                  <option value="none">Ambos</option>
+                  <option value="isForWoman">Mujer</option>
+                  <option value="isForMan">Hombre</option>
                 </select>
               </div>
             )
@@ -1166,7 +1184,7 @@ function App() {
 
         {(
           activeTab.name === 'Relojes'
-            ? currentFilter !== "all" || currentOrder !== "none" || searchTerm.trim() !== ""
+            ? currentFilter !== "all" || currentOrder !== "none" || currentWatchGenderFilter !== "none" || searchTerm.trim() !== ""
             : currentAccessoryFilter !== "all" || currentAccessoryOrder !== "none" || currentAccessoryGenderOrder !== "none" || accessorySearchTerm.trim() !== ""
         ) && (
             <div className={styles.resultsContainer}>
@@ -1217,7 +1235,7 @@ function App() {
 
                     <div className={styles.cardsContainer}>
                       {pageValues.map((reloj) => (
-                        <Card key={reloj.id} id={reloj.id} name={reloj.name} description={reloj.description} price={reloj.price} brand={reloj.brand} inStock={reloj.inStock} imageEndpoint="/api/getWatch" />
+                        <Card key={reloj.id} id={reloj.id} name={reloj.name} description={reloj.description} price={reloj.price} brand={reloj.brand} inStock={reloj.inStock} imageEndpoint="/api/getWatch" isForWoman={reloj.isForWoman} />
                       ))}
                     </div>
                   </>

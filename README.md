@@ -11,6 +11,22 @@ an environment variable in the Vercel project:
    the database is intentionally public to serverless clients).
 4. Verify `https://el-padrino-relojero-backend.vercel.app/api/health`.
 
+## Reorder product photos
+
+The product card shows `images[0]` first. These routes change that order without uploading photo data. `:id` is the product slug from the page link: `#watch-casio-vintage` uses `casio-vintage`, and `#accessory-...` uses the same slug as `GET /api/getAccessory/:id`.
+
+Add `ADMIN_API_KEY` to the Vercel project `el-padrino-relojero-backend`, then redeploy. Until that variable is set, both routes respond with `503`.
+
+```bash
+curl -X PATCH \
+  "https://el-padrino-relojero-backend.vercel.app/api/reorderWatchImages/casio-vintage" \
+  -H "Content-Type: application/json" \
+  -H "x-admin-api-key: $ADMIN_API_KEY" \
+  -d '{"index": 2}'
+```
+
+`{"index": 2}` moves that existing image to the front. `{"order": [2, 0, 1]}` sets a full permutation, and every current index must appear once. Accessories use `/api/reorderAccessoryImages/:id`. The body must contain only `index` or only `order`. A bad index returns `400` and does not write. A missing or wrong key returns `401`. Success returns `{ "id", "imageCount", "order" }`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

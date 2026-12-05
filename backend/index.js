@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import express from 'express';
 import morgan from "morgan";
 import connectDB from './db.js';
+import { requireAdminApiKeyForWrites } from './middleware/requireAdminApiKey.js';
 import accessoryRoutes from './routes/accessories.js';
 import watchRoutes from './routes/watches.js';
 
@@ -12,6 +13,8 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Reflect Access-Control-Request-Headers, which allows x-admin-api-key on preflight.
+// If this is replaced with an explicit allowedHeaders list, keep that header on it.
 app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
@@ -28,6 +31,8 @@ app.get('/api/health', async (_req, res) => {
     });
   }
 });
+
+app.use('/api', requireAdminApiKeyForWrites);
 
 app.use(async (_req, res, next) => {
   try {

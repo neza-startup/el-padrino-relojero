@@ -11,11 +11,28 @@ an environment variable in the Vercel project:
    the database is intentionally public to serverless clients).
 4. Verify `https://el-padrino-relojero-backend.vercel.app/api/health`.
 
+## Catalog writes
+
+Every route that creates, updates, or deletes catalog data requires an `x-admin-api-key` header. The value is the `ADMIN_API_KEY` environment variable on the Vercel project `el-padrino-relojero-backend`. The server compares it in constant time. GET routes stay public and do not read this header. CORS reflects `Access-Control-Request-Headers`, so a browser preflight can send `x-admin-api-key`. Do not put the key in frontend code.
+
+If `ADMIN_API_KEY` is missing or blank, write routes respond with `503` and `{ "error": "ADMIN_API_KEY is not configured" }`. A missing or wrong key responds with `401` and `{ "error": "Unauthorized" }`.
+
+Protected routes:
+
+- `POST /api/postWatch`
+- `PUT /api/updateWatch/:id` (`:id` is the MongoDB `_id`)
+- `DELETE /api/deleteWatch/:id` (`:id` is the MongoDB `_id`)
+- `PATCH /api/reorderWatchImages/:id` (`:id` is the product slug)
+- `POST /api/postAccessory`
+- `PUT /api/updateAccessory/:id` (`:id` is the MongoDB `_id`)
+- `DELETE /api/deleteAccessory/:id` (`:id` is the MongoDB `_id`)
+- `PATCH /api/reorderAccessoryImages/:id` (`:id` is the product slug)
+
+Public reads: `GET /api/health`, `GET /api/getWatches`, `GET /api/getWatch/:id`, `GET /api/getAccessories`, and `GET /api/getAccessory/:id`.
+
 ## Reorder product photos
 
 The product card shows `images[0]` first. These routes change that order without uploading photo data. `:id` is the product slug from the page link: `#watch-casio-vintage` uses `casio-vintage`, and `#accessory-...` uses the same slug as `GET /api/getAccessory/:id`.
-
-Add `ADMIN_API_KEY` to the Vercel project `el-padrino-relojero-backend`, then redeploy. Until that variable is set, both routes respond with `503`.
 
 ```bash
 curl -X PATCH \

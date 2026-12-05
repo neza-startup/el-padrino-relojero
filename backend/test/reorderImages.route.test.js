@@ -58,21 +58,26 @@ let server;
 let baseUrl;
 let mongo;
 
-const send = async (method, path, { key = ADMIN_KEY, body, includeKey = true } = {}) => {
+const send = async (method, path, { key = ADMIN_KEY, body, form, includeKey = true } = {}) => {
   const headers = {};
 
   if (includeKey) {
     headers['x-admin-api-key'] = key;
   }
 
-  if (body !== undefined) {
+  let payload;
+
+  if (form !== undefined) {
+    payload = form;
+  } else if (body !== undefined) {
     headers['content-type'] = 'application/json';
+    payload = JSON.stringify(body);
   }
 
   const response = await fetch(`${baseUrl}${path}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body)
+    body: payload
   });
   const raw = await response.text();
   let parsed = raw;
@@ -292,22 +297,157 @@ describe('image reorder routes', () => {
     assert.equal(new Date(saved.updatedAt).getTime(), new Date(created.updatedAt).getTime());
   });
 
-  it('does not require the admin key on the existing read and write routes', async () => {
-    const missingId = new mongoose.Types.ObjectId().toHexString();
-    const list = await send('GET', '/api/getWatches', { includeKey: false });
-    const update = await send('PUT', `/api/updateWatch/${missingId}`, {
-      includeKey: false,
-      body: { name: 'Changed', images: ['should-not-matter'] }
+  it('keeps catalog reads public, including when a key is sent', async () => {
+    const id = 'public-read';
+
+    await Watch.create(product(id, ['front']));
+    await Accessory.create(product(id, ['strap']));
+
+    const watches = await send('GET', '/api/getWatches', { includeKey: false });
+    const accessories = await send('GET', '/api/getAccessories', { key: 'wrong-key' });
+    const watch = await send('GET', `/api/getWatch/${id}`, { includeKey: false });
+    const accessory = await send('GET', `/api/getAccessory/${id}`, { includeKey: false });
+
+    assert.equal(watches.status, 200);
+    assert.equal(accessories.status, 200);
+    assert.equal(watch.status, 200);
+    assert.equal(accessory.status, 200);
+    assert.equal(watches.body.some((item) => item.id === id), true);
+    assert.equal(accessories.body.some((item) => item.id === id), true);
+    assert.equal(watch.body.price, 2500);
+    assert.equal(accessory.body.price, 2500);
+  });
+});
+
+const slugFor = (brand, name) => (
+  `${brand}-${name}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
+);
+
+const productForm = (brand, name) => {
+  const form = new FormData();
+
+  form.append('name', name);
+  form.append('description', `Description ${name}`);
+  form.append('price', '2500');
+  form.append('brand', brand);
+  form.append('bestSeller', 'false');
+  form.append('inStock', 'true');
+  form.append('isForWoman', 'false');
+  form.append(
+    'images',
+    new Blob([Uint8Array.from([0xff, 0xd8, 0xff, 0xd9])], { type: 'image/jpeg' }),
+    'photo.jpg'
+  );
+
+  return form;
+};
+
+const editableFields = (name, price) => ({
+  name,
+  description: `Description ${name}`,
+  price,
+  brand: 'Casio',
+  bestSeller: false,
+  inStock: true,
+  isForWoman: false
+});
+
+describe('catalog write authentication', () => {
+  const catalogs = [
+    {
+      name: 'watch',
+      Model: Watch,
+      post: '/api/postWatch',
+      update: (id) => `/api/updateWatch/${id}`,
+      remove: (id) => `/api/deleteWatch/${id}`,
+      deleted: 'Watch deleted successfully'
+    },
+    {
+      name: 'accessory',
+      Model: Accessory,
+      post: '/api/postAccessory',
+      update: (id) => `/api/updateAccessory/${id}`,
+      remove: (id) => `/api/deleteAccessory/${id}`,
+      deleted: 'Accessory deleted successfully'
+    }
+  ];
+
+  for (const catalog of catalogs) {
+    const article = catalog.name === 'accessory' ? 'an' : 'a';
+
+    it(`creates, updates, and deletes ${article} ${catalog.name} only with the admin key`, async () => {
+      const name = `Locked ${catalog.name}`;
+      const slug = slugFor('Casio', name);
+      const blocked = await send('POST', catalog.post, {
+        includeKey: false,
+        form: productForm('Casio', name)
+      });
+      const created = await send('POST', catalog.post, {
+        form: productForm('Casio', name)
+      });
+      const saved = await catalog.Model.findOne({ id: slug }).lean();
+      const wrongUpdate = await send('PUT', catalog.update(saved._id), {
+        key: 'wrong-key',
+        body: editableFields(name, 1)
+      });
+      const missingUpdate = await send('PUT', catalog.update(saved._id), {
+        includeKey: false,
+        body: editableFields(name, 2)
+      });
+      const updated = await send('PUT', catalog.update(saved._id), {
+        body: editableFields(name, 1800)
+      });
+      const afterUpdate = await catalog.Model.findById(saved._id).lean();
+      const blockedDelete = await send('DELETE', catalog.remove(saved._id), {
+        includeKey: false
+      });
+      const afterBlockedDelete = await catalog.Model.findById(saved._id).lean();
+      const removed = await send('DELETE', catalog.remove(saved._id));
+      const afterDelete = await catalog.Model.findById(saved._id).lean();
+
+      assert.equal(blocked.status, 401);
+      assert.deepEqual(blocked.body, { error: 'Unauthorized' });
+      assert.equal(created.status, 201);
+      assert.equal(created.body.id, slug);
+      assert.equal(created.body.price, 2500);
+      assert.equal(saved.price, 2500);
+      assert.equal(saved.images.length, 1);
+      assert.equal(wrongUpdate.status, 401);
+      assert.equal(missingUpdate.status, 401);
+      assert.equal(updated.status, 200);
+      assert.equal(updated.body.price, 1800);
+      assert.equal(afterUpdate.price, 1800);
+      assert.equal(afterUpdate.name, name);
+      assert.equal(afterUpdate.images.length, 1);
+      assert.equal(blockedDelete.status, 401);
+      assert.deepEqual(blockedDelete.body, { error: 'Unauthorized' });
+      assert.ok(afterBlockedDelete);
+      assert.equal(removed.status, 200);
+      assert.deepEqual(removed.body, { message: catalog.deleted });
+      assert.equal(afterDelete, null);
     });
-    const remove = await send('DELETE', `/api/deleteAccessory/${missingId}`, {
-      includeKey: false
+  }
+
+  it('rejects writes when the admin key is unset and does not change the price', async () => {
+    const created = await Watch.create(product('unset-key', ['front']));
+    const previousPrice = created.price;
+
+    delete process.env.ADMIN_API_KEY;
+    const unconfigured = await send('PUT', `/api/updateWatch/${created._id}`, {
+      key: 'dummy-key',
+      body: editableFields('Name unset-key', 9)
     });
 
-    assert.equal(list.status, 200);
-    assert.equal(Array.isArray(list.body), true);
-    assert.equal(update.status, 404);
-    assert.deepEqual(update.body, { error: 'Watch not found' });
-    assert.equal(remove.status, 404);
-    assert.deepEqual(remove.body, { error: 'Accessory not found' });
+    process.env.ADMIN_API_KEY = '   ';
+    const blank = await send('DELETE', `/api/deleteAccessory/${created._id}`, {
+      key: '   '
+    });
+    const saved = await Watch.findById(created._id).lean();
+
+    assert.equal(unconfigured.status, 503);
+    assert.deepEqual(unconfigured.body, { error: 'ADMIN_API_KEY is not configured' });
+    assert.equal(blank.status, 503);
+    assert.equal(saved.price, previousPrice);
+    assertSameImages(saved.images, ['front']);
   });
 });

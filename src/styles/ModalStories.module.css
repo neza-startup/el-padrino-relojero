@@ -145,6 +145,19 @@ img.storyImage {
   border-radius: 0.5rem;
 }
 
+a.storyImageLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80%;
+  max-width: 100vw;
+}
+
+a.storyImageLink img.storyImage {
+  height: 100%;
+  max-width: 100%;
+}
+
 button.navigationButton {
   position: absolute;
   top: 0;

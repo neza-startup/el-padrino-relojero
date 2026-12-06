@@ -9,6 +9,8 @@ import styles from './styles/App.module.css';
 /* import contact from '../assets/contact.svg'; */
 /* import nezaBorder from '../assets/neza-logo-border.svg'; */
 /* import Modal from './Modal'; */
+import LastStoryAccesories from './assets/LastStoryAccesories.webp';
+import LastStoryWatches from './assets/LastStoryWatches.webp';
 import nezaLogo from './assets/neza-logo.svg';
 import profile from './assets/profile.webp';
 import profile_accesorios_dark from './assets/profile_accesorios2.webp';
@@ -16,9 +18,32 @@ import profile_accesorios from './assets/profile_accesorios_dark2.webp';
 import profile_dark from './assets/profile_dark.webp';
 import ref from './assets/ref.webp';
 import referenceStory1 from './assets/ref1.webp';
+import referenceStory10 from './assets/ref10.webp';
+import referenceStory11 from './assets/ref11.webp';
+import referenceStory2 from './assets/ref2.webp';
+import referenceStory3 from './assets/ref3.webp';
+import referenceStory4 from './assets/ref4.webp';
+import referenceStory5 from './assets/ref5.webp';
+import referenceStory6 from './assets/ref6.webp';
+import referenceStory7 from './assets/ref7.webp';
+import referenceStory8 from './assets/ref8.webp';
+import referenceStory9 from './assets/ref9.webp';
+import referenceAccessoryStory1 from './assets/refAccesories1.webp';
+import referenceAccessoryStory2 from './assets/refAccesories2.webp';
+import referenceAccessoryStory3 from './assets/refAccesories3.webp';
+import referenceAccessoryStory4 from './assets/refAccesories4.webp';
+import referenceAccessoryStory5 from './assets/refAccesories5.webp';
+import referenceAccessoryStory6 from './assets/refAccesories6.webp';
+import referenceAccessoryStory7 from './assets/refAccesories7.webp';
+import referenceAccessoryStory8 from './assets/refAccesories8.webp';
+import referenceAccessoryStory9 from './assets/refAccesories9.webp';
 import shippingStory1 from './assets/ship1.webp';
 import shippingStory2 from './assets/ship2.webp';
 import shippingStory3 from './assets/ship3.webp';
+import shippingAccessoryStory1 from './assets/shipAccesories1.webp';
+import shippingAccessoryStory2 from './assets/shipAccesories2.webp';
+import shippingAccessoryStory3 from './assets/shipAccesories3.webp';
+import shippingAccessoryStory4 from './assets/shipAccesories4.webp';
 import ships from './assets/ships.webp';
 import Card from './components/Card';
 import Modal from './components/Modal';
@@ -463,20 +488,62 @@ function App() {
       : 'https://www.instagram.com/elpadrino_relojero/';
 
   const openReferences = () => {
+    const isAccessories = tabs.find((tab) => tab.active)?.name === 'Accesorios';
+    const instagramUrl = getInstagramUrl();
+
     referencesModalRef.current?.open({
       title: 'Referencias 🤝',
-      images: [referenceStory1],
+      images: isAccessories
+        ? [
+            referenceAccessoryStory1,
+            referenceAccessoryStory2,
+            referenceAccessoryStory3,
+            referenceAccessoryStory4,
+            referenceAccessoryStory5,
+            referenceAccessoryStory6,
+            referenceAccessoryStory7,
+            referenceAccessoryStory8,
+            referenceAccessoryStory9,
+            LastStoryAccesories,
+          ]
+        : [
+            referenceStory1,
+            referenceStory2,
+            referenceStory3,
+            referenceStory4,
+            referenceStory5,
+            referenceStory6,
+            referenceStory7,
+            referenceStory8,
+            referenceStory9,
+            referenceStory10,
+            referenceStory11,
+            LastStoryWatches,
+          ],
       btn: 'Cerrar',
-      instagramUrl: getInstagramUrl(),
+      instagramUrl,
+      lastImageLink: instagramUrl,
     });
   };
 
   const openShippingStory = () => {
+    const isAccessories = tabs.find((tab) => tab.active)?.name === 'Accesorios';
+    const instagramUrl = getInstagramUrl();
+
     referencesModalRef.current?.open({
       title: 'Envíos 📦',
-      images: [shippingStory1, shippingStory2, shippingStory3],
+      images: isAccessories
+        ? [
+            shippingAccessoryStory1,
+            shippingAccessoryStory2,
+            shippingAccessoryStory3,
+            shippingAccessoryStory4,
+            LastStoryAccesories,
+          ]
+        : [shippingStory1, shippingStory2, shippingStory3, LastStoryWatches],
       btn: 'Cerrar',
-      instagramUrl: getInstagramUrl(),
+      instagramUrl,
+      lastImageLink: instagramUrl,
     });
   };
 

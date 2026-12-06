@@ -15,6 +15,7 @@ const ModalStories = forwardRef((_, ref) => {
     images: [],
     btn: "",
     instagramUrl: "",
+    lastImageLink: "",
   });
 
   const closeModal = useCallback(() => {
@@ -23,12 +24,13 @@ const ModalStories = forwardRef((_, ref) => {
   }, []);
 
   useImperativeHandle(ref, () => ({
-    open({ title, images = [], btn = "", instagramUrl = "https://www.instagram.com/elpadrino_relojero/" }) {
+    open({ title, images = [], btn = "", instagramUrl = "https://www.instagram.com/elpadrino_relojero/", lastImageLink = "" }) {
       setContent({
         title,
         images: Array.isArray(images) ? images : [images],
         btn,
         instagramUrl,
+        lastImageLink,
       });
       setActiveIndex(0);
       setIsOpen(true);
@@ -133,11 +135,26 @@ const ModalStories = forwardRef((_, ref) => {
 
       <div className={styles.storyStage}>
         {content.images[activeIndex] && (
-          <img
-            src={content.images[activeIndex]}
-            alt={`${content.title}, historia ${activeIndex + 1}`}
-            className={styles.storyImage}
-          />
+          content.lastImageLink && activeIndex === content.images.length - 1 ? (
+            <a
+              href={content.lastImageLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.storyImageLink}
+            >
+              <img
+                src={content.images[activeIndex]}
+                alt={`${content.title}, historia ${activeIndex + 1}`}
+                className={styles.storyImage}
+              />
+            </a>
+          ) : (
+            <img
+              src={content.images[activeIndex]}
+              alt={`${content.title}, historia ${activeIndex + 1}`}
+              className={styles.storyImage}
+            />
+          )
         )}
         {content.images.length > 1 && (
           <>
